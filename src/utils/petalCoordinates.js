@@ -283,5 +283,19 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
 
   const attributes = pack(ctx.out, rnd)
   const langs = new Set(ctx.out.map((w) => w.ph.lang))
-  return { attributes, count: ctx.out.length, languages: langs.size, headBase }
+  const words = ctx.out.map((w) => ({
+    p0: w.pose[0].P,
+    p1: w.pose[1].P,
+    hinge: w.hinge,
+    comp: w.comp,
+    delay: w.delay,
+    open: w.open ?? 0,
+    sway: w.sway ?? 0,
+    len: w.pose[1].len,
+    h: w.h,
+    lang: w.ph.lang,
+    text: w.ph.text,
+    rtl: Boolean(w.ph.rtl),
+  }))
+  return { attributes, count: ctx.out.length, languages: langs.size, headBase, words }
 }

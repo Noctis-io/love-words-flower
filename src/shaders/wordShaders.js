@@ -8,8 +8,8 @@ const vertex = /* glsl */ `
   attribute vec3 iPos0, iPos1, iTan0, iTan1, iNrm0, iNrm1, iHinge;
   attribute vec4 iUV, iShape, iFrom, iColor, iMeta;
 
-  uniform float uTime, uGrow, uAssemble, uBudScale, uBloom, uLeaf, uLeafOpen, uSway;
-  uniform vec3 uB0, uB1, uB2, uB3, uHeadBase;
+  uniform float uTime, uGrow, uAssemble, uBudScale, uBloom, uLeaf, uLeafOpen, uSway, uPickTime;
+  uniform vec3 uB0, uB1, uB2, uB3, uHeadBase, uPickPos;
 
   varying vec2 vUv;
   varying vec4 vRect;
@@ -100,6 +100,14 @@ const vertex = /* glsl */ `
     vec3 base = iColor.rgb;
     vColor = base * (0.28 + 0.8 * diff) * vec3(1.0, 0.95, 0.97)
            + vec3(1.0, 0.86, 0.62) * rim * 0.12 * (0.3 + dot(base, vec3(0.33)));
+    // ---- click pulse highlight
+    float age = uTime - uPickTime;
+    float pulse = (uPickTime >= 0.0 && age >= 0.0 && age < 1.6)
+      ? exp(-age * 2.4) * smoothstep(0.55, 0.0, length(wp - uPickPos))
+      : 0.0;
+    vElec = max(vElec, pulse * 0.95);
+    vNeon = mix(vNeon, vec3(1.0, 0.85, 0.65), pulse);
+
     if (wp.y < 0.0) vVis = 0.0;
 
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);

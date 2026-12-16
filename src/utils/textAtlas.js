@@ -55,6 +55,7 @@ export function buildAtlas(phrases, stacks) {
       id: i,
       lang: e.lang,
       text: e.text,
+      rtl: Boolean(e.rtl),
       aspect: e.w / CELL,
       // uv rect (u0, vBottom, u1, vTop) — texture uses flipY
       uv: [e.x / ATLAS_W, 1 - (e.y + CELL) / H, (e.x + e.w) / ATLAS_W, 1 - e.y / H],
